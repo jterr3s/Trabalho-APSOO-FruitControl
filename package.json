@@ -1,0 +1,29 @@
+{
+    "name": "meu-electron",
+    "version": "1.0.0",
+    "main": "mainKarol.js",
+    "scripts": {
+        "start": "electron .",
+        "postinstall": "electron-rebuild -f -w better-sqlite3"
+    },
+    "description": "Repositório destinado para confecção do código e documentos do grupo 7 (FruitControl) de APSOO - UFMS",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/LuizOtavioJunqueira/APSOO-FruitControl.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "bugs": {
+        "url": "https://github.com/LuizOtavioJunqueira/APSOO-FruitControl/issues"
+    },
+    "homepage": "https://github.com/LuizOtavioJunqueira/APSOO-FruitControl#readme",
+    "devDependencies": {
+        "@electron/rebuild": "^4.0.4",
+        "electron": "30.0.0"
+    },
+    "dependencies": {
+        "better-sqlite3": "^12.10.0"
+    }
+}

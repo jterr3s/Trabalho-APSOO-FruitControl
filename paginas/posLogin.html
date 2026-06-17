@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        header { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; border-bottom: 1px solid #E0E0E0; flex-shrink: 0; }
+        .titulo-destaque { font-size: clamp(36px, 5vh, 50px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(36px, 5vh, 50px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(24px, 4vh, 36px); width: clamp(24px, 4vh, 36px); margin: 0 5px; }
+
+        .acoes-topo { width: 95%; margin: 15px auto; display: flex; gap: 15px; flex-shrink: 0; flex-wrap: wrap; }
+        .btn-primario { cursor: pointer; padding: 10px 20px; font-size: 14px; font-weight: 600; border-radius: 6px; background-color: #0E7335; color: white; transition: 0.2s; }
+        .btn-primario:hover { background-color: #0B5C2A; }
+
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 0 20px 20px 20px; }
+        .carrossel-container { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 100%; gap: 10px; }
+        
+        #plantas { flex: 1; height: 100%; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 20px; overflow: hidden; }
+        
+        .estado-vazio { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; font-size: 18px; font-weight: 600; text-align: center; }
+
+        .fruta { width: 220px; height: 250px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .fruta:hover { transform: translateY(-3px); }
+        .nome-fruta { font-weight: 700; font-size: 20px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        .dado-sec { font-size: 13px; font-weight: 600; text-align: center; opacity: 0.9; }
+        
+        .btn-visualizar { margin-top: auto; width: 100%; padding: 10px; font-size: 13px; border-radius: 6px; font-weight: 700; cursor: pointer; border: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: background-color 0.2s; }
+
+        .seta-scroll { cursor: pointer; width: 40px; height: 40px; border-radius: 50%; background-color: #F0F0F0; border: 1px solid #CCC; color: #333; font-weight: 700; flex-shrink: 0; }
+        .seta-scroll:disabled { opacity: 0.3; cursor: not-allowed; }
+        .paginacao-info { text-align: center; font-size: 13px; font-weight: 600; color: #666; margin-top: 10px; flex-shrink: 0; }
+    </style>
+    <title>FruitControl - Início</title>
+</head>
+<body>
+    <header>
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    
+    <div class="acoes-topo">
+        <button class="btn-primario" onclick="location.href='cadastrar-plantio.html'">+ Novo Plantio</button>
+        <button class="btn-primario" onclick="location.href='cadastrar-medida.html'">+ Nova Medida Protetiva</button>
+        <button class="btn-primario" onclick="location.href='lotes.html'">Gerenciar Lotes</button>
+        <button class="btn-primario" onclick="location.href='registrar-venda.html'">Registrar Venda</button>
+    </div>
+
+    <main>
+        <div class="carrossel-container" id="area-calculo">
+            <button class="seta-scroll" onclick="mudarPagina(-1)" id="btn-anterior">◀</button>
+            <div id="plantas"></div>
+            <button class="seta-scroll" onclick="mudarPagina(1)" id="btn-proximo">▶</button>
+        </div>
+        <div class="paginacao-info" id="pagina-atual"></div>
+    </main>
+
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        let todosPlantios = [];
+        let paginaAtual = 1;
+        let itensPorPagina = 4;
+
+        function getContrastYIQ(hex) {
+            if (!hex) return '#1E1E1E';
+            hex = hex.replace("#", "");
+            if(hex.length === 3) hex = hex.split('').map(c => c+c).join('');
+            const r = parseInt(hex.substring(0,2), 16);
+            const g = parseInt(hex.substring(2,4), 16);
+            const b = parseInt(hex.substring(4,6), 16);
+            const yiq = ((r*299)+(g*587)+(b*114))/1000;
+            return (yiq >= 128) ? '#1E1E1E' : '#FFFFFF';
+        }
+
+        async function carregarDados() {
+            todosPlantios = await ipcRenderer.invoke("buscar-frutas");
+            calcularEspaco();
+        }
+
+        function calcularEspaco() {
+            if (todosPlantios.length === 0) {
+                renderizarVazio();
+                return;
+            }
+            const container = document.getElementById("plantas");
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            const colunas = Math.max(1, Math.floor(width / 240));
+            const linhas = Math.max(1, Math.floor(height / 270));
+            
+            const novoItensPorPagina = colunas * linhas;
+            if (novoItensPorPagina !== itensPorPagina) {
+                itensPorPagina = novoItensPorPagina;
+                paginaAtual = 1;
+            }
+            renderizarPagina();
+        }
+
+        const resizeObserver = new ResizeObserver(() => calcularEspaco());
+        resizeObserver.observe(document.getElementById('area-calculo'));
+
+        function renderizarVazio() {
+            document.getElementById("plantas").innerHTML = `<div class="estado-vazio"><p>Nenhum plantio registrado.</p><p>Cadastre um novo lote para iniciar.</p></div>`;
+            document.getElementById("pagina-atual").textContent = "";
+            document.getElementById("btn-anterior").disabled = true;
+            document.getElementById("btn-proximo").disabled = true;
+        }
+
+        function renderizarPagina() {
+            const container = document.getElementById("plantas");
+            container.innerHTML = "";
+
+            const totalPaginas = Math.max(1, Math.ceil(todosPlantios.length / itensPorPagina));
+            if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+            const inicio = (paginaAtual - 1) * itensPorPagina;
+            const daPagina = todosPlantios.slice(inicio, inicio + itensPorPagina);
+
+            daPagina.forEach(p => {
+                const corHex = p.cor || "#A5C9A6";
+                const corTexto = getContrastYIQ(corHex);
+                const corBtn = corTexto === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)';
+                
+                container.innerHTML += `
+                    <div class="fruta" style="background-color: ${corHex}; color: ${corTexto};">
+                        <p class="nome-fruta" title="${p.nome}">${p.nome}</p>
+                        <p class="dado-sec">Plantio: ${p.data_plantio}</p>
+                        <p class="dado-sec">Qtd Inicial: ${p.quantidade}</p>
+                        <p class="dado-sec">Origem ID: ${p.id}</p>
+                        <button class="btn-visualizar" onclick="verPlantio(${p.id})" style="background-color: ${corBtn}; color: ${corTexto}; border: 1px solid ${corTexto};">Ver Detalhes</button>
+                    </div>
+                `;
+            });
+
+            document.getElementById("pagina-atual").textContent = totalPaginas > 1 ? `Página ${paginaAtual} de ${totalPaginas}` : `Exibindo todos os ${todosPlantios.length} lotes de origem`;
+            document.getElementById("btn-anterior").disabled = paginaAtual === 1;
+            document.getElementById("btn-proximo").disabled = paginaAtual === totalPaginas;
+        }
+
+        function mudarPagina(dir) {
+            paginaAtual += dir;
+            renderizarPagina();
+        }
+
+        function verPlantio(id) {
+            localStorage.setItem("plantio-selecionado", id);
+            window.location.href = "detalhe.html";
+        }
+
+        carregarDados();
+    </script>
+</body>
+</html>

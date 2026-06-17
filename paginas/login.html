@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        #cabecalho { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; background-color: transparent; }
+        .titulo-destaque { font-size: clamp(48px, 8vw, 72px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(48px, 8vw, 72px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(40px, 6vw, 52px); width: clamp(40px, 6vw, 52px); margin: 0 5px; margin-top: 10px; }
+
+        main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden; }
+        #caixa-vazia { width: 100%; max-width: 900px; height: 100%; max-height: 600px; background-color: #A5C9A6; border-radius: 20px; display: flex; justify-content: center; align-items: center; padding: clamp(20px, 5vw, 60px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        #caixa-de-dados { width: 100%; max-width: 450px; background-color: white; border-radius: 15px; padding: 40px 30px; display: flex; flex-direction: column; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+
+        label { color: #1E1E1E; font-weight: 600; margin-bottom: 8px; font-size: 16px; }
+        .margin-top { margin-top: 25px; }
+        input { border: 1.5px solid #D9D9D9; width: 100%; height: 45px; outline: none; border-radius: 5px; padding: 0 15px; color: #1E1E1E; font-size: 16px; transition: border-color 0.3s; background-color: white; }
+        input:focus { border-color: #0E8D21; }
+
+        button { cursor: pointer; width: 100%; height: 45px; border-radius: 8px; color: white; background-color: #2C2C2C; font-size: 18px; font-weight: 600; margin-top: 30px; margin-bottom: 20px; transition: background-color 0.3s; }
+        button:hover { background-color: #4a4a4a; }
+        
+        #links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 14px; }
+        a { color: #0E7335; text-decoration: none; font-weight: 600; transition: color 0.3s; }
+        a:hover { color: #084c22; text-decoration: underline; }
+    </style>
+    <title>FruitControl - Login</title>
+</head>
+<body>
+    <header id="cabecalho">
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    <main>
+        <div id="caixa-vazia">
+            <div id="caixa-de-dados">
+                <label for="campo-email">Email</label>
+                <input id="campo-email" type="email" placeholder="Digite seu email...">
+                
+                <label for="campo-senha" class="margin-top">Senha</label>
+                <input id="campo-senha" type="password" placeholder="Digite a senha...">
+                
+                <button onclick="irParaPosLogin()">Entrar</button>
+                
+                <div id="links">
+                    <a href="#">Esqueceu sua senha?</a>
+                    <a href="cadastro-usuario.html">Novo Usuário?</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        
+        function irParaPosLogin() {
+            const email = document.getElementById("campo-email").value.trim();
+            const senha = document.getElementById("campo-senha").value.trim();
+            
+            if (!email || !senha) {
+                mostrarNotificacao("Preencha todos os campos para entrar!", "aviso");
+                return;
+            }
+            
+            // Login de teste
+            if (email === "teste@email.com" && senha === "123456") {
+                const usuarioTeste = { nome: "Fazenda de Teste", endereco: "Rua Falsa, 123", municipio: "Campo Grande", uf: "MS", cnpj: "00.000.000/0001-00", email: "teste@email.com" };
+                localStorage.setItem("usuario-logado", JSON.stringify(usuarioTeste));
+                window.location.href = "posLogin.html";
+                return;
+            }
+            
+            ipcRenderer.invoke("login", { email, senha })
+                .then(resultado => {
+                    if (resultado.sucesso) {
+                        // Salva os dados do usuário na memória para as etiquetas
+                        localStorage.setItem("usuario-logado", JSON.stringify(resultado.usuario));
+                        window.location.href = "posLogin.html";
+                    } else {
+                        mostrarNotificacao(resultado.mensagem, "erro");
+                    }
+                });
+        }
+    </script>
+</body>
+</html>

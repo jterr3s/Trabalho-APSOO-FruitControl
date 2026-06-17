@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        header { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; border-bottom: 1px solid #E0E0E0; }
+        .titulo-destaque { font-size: clamp(36px, 5vh, 50px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(36px, 5vh, 50px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(24px, 4vh, 36px); width: clamp(24px, 4vh, 36px); margin: 0 5px; }
+
+        .acoes-topo { width: 95%; max-width: 900px; margin: 10px auto; display: flex; justify-content: flex-start; flex-shrink: 0; }
+        .btn-voltar { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 10px 20px; border-radius: 8px; background-color: #0E7335; color: white; transition: background-color 0.3s; font-weight: 600; }
+        .btn-voltar:hover { background-color: #2e7d32; }
+        .btn-voltar img { height: 20px; filter: brightness(0) invert(1); }
+        
+        main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden; }
+        .caixa-form { background-color: #F8F9FA; width: 100%; max-width: 900px; border-radius: 15px; border: 1px solid #E0E0E0; padding: clamp(20px, 3vh, 40px); display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        
+        .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vh, 20px); width: 100%; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: span 2; }
+        
+        label { font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #1E1E1E; }
+        input, select { width: 100%; height: clamp(35px, 5vh, 45px); font-size: 14px; padding: 0 15px; border-radius: 6px; border: 1px solid #CCC; background-color: #FFF; outline: none; }
+        input[type="file"] { padding: 8px 15px; background-color: transparent; border: 1px dashed #CCC; }
+        input:focus, select:focus { border-color: #0E8D21; }
+
+        .btn-submit { grid-column: span 2; cursor: pointer; background-color: #0E7335; color: white; font-size: 16px; font-weight: 600; height: clamp(40px, 6vh, 50px); border-radius: 8px; margin-top: 10px; transition: 0.3s; }
+        .btn-submit:hover { background-color: #0B5C2A; }
+    </style>
+    <title>FruitControl - Aplicar Medida</title>
+</head>
+<body>
+    <header>
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    <div class="acoes-topo">
+        <button class="btn-voltar" onclick="location.href='detalhe.html'">
+            <img src="imagens/arrow_back.png" alt="voltar"> Voltar
+        </button>
+    </div>
+    <main>
+        <div class="caixa-form">
+            <h2 style="font-size: 18px; margin-bottom: 15px; color: #1E1E1E;">Registro de Aplicação</h2>
+            <div class="grid-form">
+                <div class="form-group">
+                    <label>Selecione a Medida do Banco:</label>
+                    <select id="medida"></select>
+                </div>
+                <div class="form-group">
+                    <label>Data de Aplicação:</label>
+                    <input type="date" id="data-aplicacao">
+                </div>
+                <div class="form-group">
+                    <label>Quantidade Utilizada:</label>
+                    <input id="quantidade" type="text" placeholder="Ex: 5 Litros">
+                </div>
+                <div class="form-group">
+                    <label>Receituário Agronômico (Arquivo):</label>
+                    <input type="file" id="arquivo" accept=".pdf, image/*">
+                </div>
+                <button class="btn-submit" onclick="aplicar()">Registrar no Lote</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        const plantioId = localStorage.getItem("plantio-selecionado");
+
+        function carregarDropdown() {
+            ipcRenderer.invoke("buscar-medidas").then(medidas => {
+                const select = document.getElementById("medida");
+                if (medidas.length === 0) {
+                    select.innerHTML = `<option value="">Nenhuma medida cadastrada</option>`;
+                } else {
+                    select.innerHTML = medidas.map(m => `<option value="${m.id}">${m.nome} (Carência: ${m.periodo_carencia} dias)</option>`).join("");
+                }
+            });
+        }
+
+        function aplicar() {
+            if (!plantioId) {
+                mostrarNotificacao("Falha crítica: Nenhum lote foi selecionado previamente.", "erro");
+                return;
+            }
+            
+            const medida_id = document.getElementById("medida").value;
+            const data_aplicacao = document.getElementById("data-aplicacao").value;
+            const quantidade = document.getElementById("quantidade").value.trim();
+            const fileInput = document.getElementById("arquivo");
+            
+            if (!medida_id || !data_aplicacao) {
+                mostrarNotificacao("Selecione a medida e a data de aplicação antes de salvar!", "aviso");
+                return;
+            }
+            
+            const filePath = fileInput.files.length > 0 ? fileInput.files[0].path : null;
+
+            ipcRenderer.invoke("aplicar-medida", { 
+                plantio_id: plantioId, medida_id, data_aplicacao, quantidade, filePath 
+            }).then(res => {
+                if (res.sucesso) {
+                    mostrarNotificacao("Aplicação de medida vinculada ao lote com sucesso!", "sucesso");
+                    setTimeout(() => location.href = "detalhe.html", 1500);
+                } else {
+                    mostrarNotificacao("Erro de banco: " + res.mensagem, "erro");
+                }
+            });
+        }
+        
+        carregarDropdown();
+    </script>
+</body>
+</html>

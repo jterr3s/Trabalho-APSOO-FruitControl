@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        header { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; border-bottom: 1px solid #E0E0E0; }
+        .titulo-destaque { font-size: clamp(36px, 5vh, 50px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(36px, 5vh, 50px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(24px, 4vh, 36px); width: clamp(24px, 4vh, 36px); margin: 0 5px; }
+
+        .acoes-topo { width: 95%; max-width: 600px; margin: 10px auto; display: flex; justify-content: flex-start; flex-shrink: 0; }
+        .btn-voltar { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 10px 20px; border-radius: 8px; background-color: #0E7335; color: white; transition: background-color 0.3s; font-weight: 600; }
+        .btn-voltar:hover { background-color: #2e7d32; }
+        .btn-voltar img { height: 20px; filter: brightness(0) invert(1); }
+        
+        main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden; }
+        .caixa-form { background-color: #F8F9FA; width: 100%; max-width: 600px; border-radius: 15px; border: 1px solid #E0E0E0; padding: clamp(20px, 4vh, 40px); display: flex; flex-direction: column; gap: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        
+        label { font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #1E1E1E; }
+        input { width: 100%; height: clamp(40px, 6vh, 50px); font-size: 14px; padding: 0 15px; border-radius: 6px; border: 1px solid #CCC; background-color: #FFF; outline: none; }
+        input:focus { border-color: #0E8D21; }
+
+        .btn-submit { cursor: pointer; background-color: #0E7335; color: white; font-size: 16px; font-weight: 600; height: clamp(40px, 6vh, 50px); border-radius: 8px; transition: 0.3s; }
+        .btn-submit:hover { background-color: #0B5C2A; }
+    </style>
+    <title>FruitControl - Colheita</title>
+</head>
+<body>
+    <header>
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    <div class="acoes-topo">
+        <button class="btn-voltar" onclick="location.href='detalhe.html'">
+            <img src="imagens/arrow_back.png" alt="voltar"> Voltar
+        </button>
+    </div>
+    <main>
+        <div class="caixa-form">
+            <div>
+                <label>Data da Colheita:</label>
+                <input type="date" id="data">
+            </div>
+            <div>
+                <label>Quantidade Colhida:</label>
+                <input id="qtd" type="text" placeholder="Ex: 100Kg">
+            </div>
+            <button class="btn-submit" onclick="colher()">Registrar Colheita</button>
+        </div>
+    </main>
+
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        const plantioId = localStorage.getItem("plantio-selecionado");
+
+        function colher() {
+            if (!plantioId) {
+                mostrarNotificacao("Falha crítica: Nenhum lote foi selecionado.", "erro");
+                return;
+            }
+
+            const data_colheita = document.getElementById("data").value;
+            const quantidade = document.getElementById("qtd").value.trim();
+
+            if (!data_colheita || !quantidade) {
+                mostrarNotificacao("Preencha a data e a quantidade antes de salvar!", "aviso");
+                return;
+            }
+
+            ipcRenderer.invoke("cadastrar-colheita", { plantio_id: plantioId, data_colheita, quantidade }).then(res => {
+            if (res.sucesso) {
+                mostrarNotificacao(`Colheita salva! Lote: ${res.lote} (Validade: ${res.data_validade})`, "sucesso");
+                setTimeout(() => location.href = "detalhe.html", 2500);
+            } else {
+                mostrarNotificacao(res.mensagem, "erro");
+            }
+        });
+        }
+    </script>
+</body>
+</html>

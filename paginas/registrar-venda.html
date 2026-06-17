@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        header { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; border-bottom: 1px solid #E0E0E0; }
+        .titulo-destaque { font-size: clamp(36px, 5vh, 50px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(36px, 5vh, 50px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(24px, 4vh, 36px); width: clamp(24px, 4vh, 36px); margin: 0 5px; }
+
+        .acoes-topo { width: 95%; max-width: 900px; margin: 10px auto; display: flex; justify-content: flex-start; flex-shrink: 0; }
+        .btn-voltar { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 10px 20px; border-radius: 8px; background-color: #0E7335; color: white; transition: background-color 0.3s; font-weight: 600; }
+        .btn-voltar:hover { background-color: #2e7d32; }
+        .btn-voltar img { height: 20px; filter: brightness(0) invert(1); }
+        
+        main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; overflow-y: auto; }
+        .caixa-form { background-color: #F8F9FA; width: 100%; max-width: 900px; border-radius: 15px; border: 1px solid #E0E0E0; padding: clamp(20px, 3vh, 30px); display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        
+        .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vh, 20px); width: 100%; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: span 2; }
+        
+        label { font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #1E1E1E; }
+        input, select { width: 100%; height: clamp(35px, 5vh, 45px); font-size: 14px; padding: 0 15px; border-radius: 6px; border: 1px solid #CCC; background-color: #FFF; outline: none; }
+        input:focus, select:focus { border-color: #0E8D21; }
+
+        .btn-submit { grid-column: span 2; cursor: pointer; background-color: #0E7335; color: white; font-size: 16px; font-weight: 600; height: clamp(40px, 6vh, 50px); border-radius: 8px; margin-top: 10px; transition: 0.3s; }
+        .btn-submit:hover { background-color: #0B5C2A; }
+
+        /* Área de Impressão (Só aparece no print) */
+        #area-impressao { display: none; width: 100%; max-width: 900px; background: white; padding: 20px; border: 1px dashed #CCC; }
+        .doc-nf { border: 2px solid #000; width: 100%; padding: 10px; margin-bottom: 30px; font-family: Arial, sans-serif; color: #000; font-size: 12px; }
+        .nf-header { text-align: center; font-size: 16px; font-weight: bold; border-bottom: 2px solid #000; padding-bottom: 5px; margin-bottom: 5px; }
+        .nf-row { display: flex; border-bottom: 1px solid #000; }
+        .nf-row:last-child { border-bottom: none; }
+        .nf-col { padding: 4px 8px; flex: 1; border-right: 1px solid #000; }
+        .nf-col:last-child { border-right: none; }
+
+        .doc-etiqueta { border: 2px solid #000; width: 350px; margin: 0 auto; font-family: Arial, sans-serif; color: #000; font-size: 13px; line-height: 1.2; }
+        .eti-row { display: flex; border-bottom: 1px solid #000; }
+        .eti-col { padding: 4px; border-right: 1px solid #000; flex: 1; display: flex; align-items: center; }
+        .eti-col:last-child { border-right: none; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #area-impressao, #area-impressao * { visibility: visible; }
+            #area-impressao { position: absolute; left: 0; top: 0; border: none; width: 100%; margin: 0; padding: 0; }
+            .ocultar-impressao { display: none !important; } /* Adicione esta linha */
+        }
+    </style>
+    <title>FruitControl - Registrar Venda</title>
+</head>
+<body>
+    <header id="cabecalho-principal">
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    <div class="acoes-topo" id="container-voltar">
+        <button class="btn-voltar" onclick="location.href='posLogin.html'">
+            <img src="imagens/arrow_back.png" alt="voltar"> Voltar
+        </button>
+    </div>
+    <main>
+        <div class="caixa-form" id="form-venda">
+            <div class="grid-form">
+                <div class="form-group full">
+                    <label>Lote Disponível:</label>
+                    <select id="lote" onchange="selecionarLote()"></select>
+                </div>
+                <div class="form-group">
+                    <label>Cliente / Destinatário:</label>
+                    <input id="cliente" type="text" placeholder="Ex: Mercado Central">
+                </div>
+                <div class="form-group">
+                    <label>CPF / CNPJ:</label>
+                    <input id="cnpj" type="text" placeholder="00.000.000/0001-00">
+                </div>
+                <div class="form-group">
+                    <label>Data da Venda:</label>
+                    <input type="date" id="data-venda">
+                </div>
+                <div class="form-group">
+                    <label>Qtd (Máx <span id="max-qtd">-</span> kg):</label>
+                    <input id="quantidade" type="number" oninput="calcularValor()">
+                </div>
+                <div class="form-group">
+                    <label>Valor (R$/Kg):</label>
+                    <input id="valor-unitario" type="number" oninput="calcularValor()">
+                </div>
+                <div class="form-group">
+                    <label>Valor Total (R$):</label>
+                    <input id="valor-total" type="text" readonly style="background-color: #EEE;">
+                </div>
+                <div class="form-group full">
+                    <label>Observações:</label>
+                    <input id="observacoes" type="text" placeholder="Dados adicionais...">
+                </div>
+                <button class="btn-submit" onclick="finalizarVenda()">Finalizar Venda & Imprimir</button>
+            </div>
+        </div>
+
+        <div id="area-impressao">
+            <div class="ocultar-impressao" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <button class="btn-submit" onclick="window.print()" style="flex: 1; margin-top: 0;">Imprimir</button>
+                <button class="btn-submit" onclick="location.reload()" style="flex: 1; margin-top: 0; background-color: #2b2b2b;">Nova Venda</button>
+                <button class="btn-submit" onclick="location.href='posLogin.html'" style="flex: 1; margin-top: 0; background-color: #757575;">Voltar ao Menu</button>
+            </div>
+
+            <div class="doc-etiqueta">
+                <div class="eti-row" style="font-weight:bold; font-size: 15px;">
+                    <div class="eti-col" style="flex: 0.3; justify-content: center;"><img src="imagens/kiwi.png" style="width:30px;"></div>
+                    <div class="eti-col" style="flex: 1; flex-direction: column; justify-content: center;">
+                        <div style="text-align: center; border-bottom: 1px solid #000; width: 100%; padding-bottom: 2px;" id="et-prod"></div>
+                        <div style="padding-top: 2px; font-weight: normal; font-size: 12px;" id="eti-nome-fazenda"></div>
+                    </div>
+                </div>
+                <div class="eti-row"><div class="eti-col">Logradouro: <span id="eti-endereco"></span></div></div>
+                <div class="eti-row">
+                    <div class="eti-col">Lat: -20.4697</div>
+                    <div class="eti-col">Lon: -54.6201</div>
+                </div>
+                <div class="eti-row" style="font-weight:bold; text-align:center;">
+                    <div class="eti-col" style="flex:3; justify-content:center;" id="eti-mun"></div>
+                    <div class="eti-col" style="flex:1; justify-content:center;" id="eti-uf"></div>
+                </div>
+                <div class="eti-row">
+                    <div class="eti-col" style="font-weight:bold;">Lote:</div><div class="eti-col" style="flex:2;" id="et-lote"></div>
+                </div>
+                <div class="eti-row">
+                    <div class="eti-col" style="font-weight:bold;">Colheita:</div><div class="eti-col" style="flex:2;" id="et-col"></div>
+                </div>
+                <div class="eti-row">
+                    <div class="eti-col" style="font-weight:bold;">Peso Liq:</div><div class="eti-col" style="flex:2;" id="et-peso"></div>
+                </div>
+                
+                <div class="eti-row" style="min-height: 120px; justify-content: space-around; align-items: center; padding: 10px; font-family: monospace; text-align: center;">
+                    <div id="area-qrcode"></div> 
+                    <div style="font-size: 12px; font-weight: bold;">
+                        LOTE PARA RASTREIO<br>
+                        <span id="et-codigo-numerico" style="font-size: 14px; color: #0E7335;">00000000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        let lotesVenda = [];
+        let loteSelect = null;
+
+        async function carregarLotes() {
+            const result = await ipcRenderer.invoke("buscar-lotes");
+            lotesVenda = result.filter(l => l.status === "Disponível" && l.quantidade_atual > 0);
+            
+            const sel = document.getElementById("lote");
+            sel.innerHTML = `<option value="">Selecione o Lote</option>` + 
+                lotesVenda.map(l => `<option value="${l.id}">${l.produto} (Lote: ${l.id})</option>`).join("");
+        }
+
+        function selecionarLote() {
+            const id = document.getElementById("lote").value;
+            loteSelect = lotesVenda.find(l => l.id === id);
+            document.getElementById("max-qtd").textContent = loteSelect ? loteSelect.quantidade_atual : "-";
+        }
+
+        function calcularValor() {
+            const q = parseFloat(document.getElementById("quantidade").value) || 0;
+            const vu = parseFloat(document.getElementById("valor-unitario").value) || 0;
+            document.getElementById("valor-total").value = (q * vu).toFixed(2);
+        }
+
+        async function finalizarVenda() {
+            if(!loteSelect) return mostrarNotificacao("Selecione um lote.", "aviso");
+            
+            const payload = {
+                loteId: loteSelect.id,
+                cliente: document.getElementById("cliente").value.trim(),
+                cnpj: document.getElementById("cnpj").value.trim(),
+                data: document.getElementById("data-venda").value,
+                quantidade: parseFloat(document.getElementById("quantidade").value),
+                valorUnitario: parseFloat(document.getElementById("valor-unitario").value),
+                valorTotal: parseFloat(document.getElementById("valor-total").value),
+                obs: document.getElementById("observacoes").value
+            };
+
+            if(!payload.cliente || !payload.data || !payload.quantidade) {
+                return mostrarNotificacao("Preencha cliente, data e quantidade.", "aviso");
+            }
+            if(payload.quantidade > loteSelect.quantidade_atual) {
+                return mostrarNotificacao("Quantidade excede o estoque do lote!", "erro");
+            }
+
+            const res = await ipcRenderer.invoke("registrar-venda", payload);
+            if(res.sucesso) {
+                mostrarNotificacao("Venda salva!", "sucesso");
+
+                // Preenche APENAS a Etiqueta
+                document.getElementById("et-prod").textContent = loteSelect.produto.toUpperCase();
+                document.getElementById("et-lote").textContent = payload.loteId;
+                document.getElementById("et-col").textContent = loteSelect.data_colheita;
+                document.getElementById("et-peso").textContent = payload.quantidade + " KG";
+
+                // --- INÍCIO DA GERAÇÃO DO QR CODE ---
+        
+                // 1. Exibe o código do lote em texto normal abaixo do QR Code
+                document.getElementById("et-codigo-numerico").textContent = payload.loteId;
+
+                // 2. Limpa a área do QR Code
+                document.getElementById("area-qrcode").innerHTML = "";
+
+                // 3. BUSCA O NOME DA FAZENDA DINAMICAMENTE
+                const userStr = localStorage.getItem("usuario-logado");
+                const nomeFazenda = userStr ? JSON.parse(userStr).nome.toUpperCase() : "FAZENDA SOL E CHUVA";
+
+                // 4. Monta o texto de "Resumão" com o nome dinâmico
+                const dadosRastreio = `PRODUTOR: ${nomeFazenda}\nLote: ${payload.loteId}\nColheita: ${loteSelect.data_colheita}\nValidade: ${loteSelect.data_validade || 'N/A'}\nProduto: ${loteSelect.produto}\nPeso: ${payload.quantidade}kg`;
+
+                // 5. Desenha o QR Code na tela
+                new QRCode(document.getElementById("area-qrcode"), {
+                    text: dadosRastreio,
+                    width: 100,
+                    height: 100,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.L
+                });
+                
+                // --- FIM DA GERAÇÃO DO QR CODE ---
+
+                // Esconde o sistema e mostra apenas a área de impressão
+                document.getElementById("form-venda").style.display = "none";
+                document.getElementById("cabecalho-principal").style.display = "none";
+                document.getElementById("container-voltar").style.display = "none";
+                document.getElementById("area-impressao").style.display = "block";
+            } else {
+                mostrarNotificacao("Erro no banco: " + res.mensagem, "erro");
+            }
+        }
+        function carregarDadosProdutor() {
+            const userStr = localStorage.getItem("usuario-logado");
+            if (userStr) {
+                const u = JSON.parse(userStr);
+                
+                // Preenche APENAS a Etiqueta (Sem a Nota Fiscal)
+                document.getElementById("eti-nome-fazenda").textContent = (u.nome || "").toUpperCase();
+                document.getElementById("eti-endereco").textContent = u.endereco || "";
+                document.getElementById("eti-mun").textContent = u.municipio || "";
+                document.getElementById("eti-uf").textContent = u.uf || "";
+            }
+        }
+        
+        // Executa quando a página abre
+        carregarDadosProdutor();
+        carregarLotes();
+    </script>
+</body>
+</html>

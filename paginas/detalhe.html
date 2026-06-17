@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        header { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; border-bottom: 1px solid #E0E0E0; flex-shrink: 0; }
+        .titulo-destaque { font-size: clamp(36px, 5vh, 50px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(36px, 5vh, 50px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(24px, 4vh, 36px); width: clamp(24px, 4vh, 36px); margin: 0 5px; }
+
+        .acoes-topo { width: 95%; max-width: 1200px; margin: 10px auto; flex-shrink: 0; display: flex; justify-content: space-between; }
+        .btn-voltar { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 10px 20px; border-radius: 8px; background-color: #0E7335; color: white; transition: background-color 0.3s; font-weight: 600; }
+        .btn-voltar:hover { background-color: #2e7d32; }
+        .btn-voltar img { height: 20px; filter: brightness(0) invert(1); }
+        
+        .btn-acao { cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; padding: 8px 16px; border-radius: 6px; font-weight: 600; border: 1px solid transparent; }
+        .btn-primario { background-color: #0E7335; color: white; }
+        .btn-primario:hover { background-color: #0B5C2A; }
+        
+        main { flex: 1; display: flex; align-items: stretch; justify-content: center; padding: 10px; overflow: hidden; }
+        .painel-principal { background-color: #F8F9FA; width: 100%; max-width: 1200px; border-radius: 15px; border: 1px solid #E0E0E0; padding: clamp(15px, 3vh, 30px); display: flex; gap: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); overflow: hidden; }
+        
+        .col-info { flex: 1; display: flex; flex-direction: column; gap: 15px; border-right: 1px solid #E0E0E0; padding-right: 20px; }
+        .identificador-visual { height: 100px; width: 100%; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); font-size: 24px; letter-spacing: 2px; }
+        
+        h2 { font-size: clamp(18px, 3vh, 24px); color: #1E1E1E; border-bottom: 2px solid #0E7335; padding-bottom: 5px; }
+        .linha-dado { font-size: 15px; color: #444; }
+        .bold { font-weight: 700; color: #1E1E1E; }
+
+        .col-listas { flex: 1.8; display: flex; gap: 20px; overflow: hidden; align-items: flex-start;}
+        .col-sub { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .lista-itens { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px; margin-top: 10px; }
+        .card-item { background-color: #FFF; border: 1px solid #E0E0E0; border-radius: 8px; padding: 10px 15px; font-size: 14px; }
+        .lista-itens::-webkit-scrollbar { width: 6px; }
+        .lista-itens::-webkit-scrollbar-thumb { background-color: #CCC; border-radius: 4px; }
+    </style>
+    <title>FruitControl - Lote</title>
+</head>
+<body>
+    <header>
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    
+    <div class="acoes-topo">
+        <button class="btn-voltar" onclick="location.href='posLogin.html'">
+            <img src="imagens/arrow_back.png" alt="voltar"> Voltar
+        </button>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-acao btn-primario" onclick="location.href='aplicar-medida.html'">Registrar Medida</button>
+            <button class="btn-acao btn-primario" onclick="location.href='adicionar-colheita.html'">Registrar Colheita</button>
+        </div>
+
+    </div>
+
+    <main>
+        <div class="painel-principal">
+            <div class="col-info">
+                <div id="cor-bloco" class="identificador-visual"></div>
+                <h2 id="nome-plantio">Carregando...</h2>
+                <p class="linha-dado">ID do Lote: <span id="id-lote" class="bold"></span></p>
+                <p class="linha-dado">Data de Plantio: <span id="data-lote" class="bold"></span></p>
+                <p class="linha-dado">Localização: <span id="local-lote" class="bold"></span></p>
+                <p class="linha-dado">Qtd Inicial: <span id="qtd-lote" class="bold"></span></p>
+            </div>
+            
+ <div class="col-listas">
+    <div class="col-sub">
+        <h2>Aplicações Defensivas</h2>
+        <div id="lista" class="lista-itens"></div>
+    </div>
+    
+    <div class="col-sub">
+        <h2>Registros de Colheita</h2>
+        <div id="lista-colheitas" class="lista-itens"></div>
+    </div>
+
+    <div class="col-sub">
+        <h2>Estoque</h2>
+        <div class="lista-itens">
+            
+            <div class="card-item">
+                <p><span class="bold">Estoque Total Válido:</span> <span id="estoque-valido">0 kg</span></p>
+            </div>
+            
+            <div class="card-item">
+                <p><span class="bold">Validade Mais Próxima:</span> <span id="validade-proxima">Carregando...</span></p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+    </main>
+
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        const idStr = localStorage.getItem("plantio-selecionado");
+
+        async function carregar() {
+            if(!idStr) return location.href = "posLogin.html";
+            const p = await ipcRenderer.invoke("buscar-plantio-por-id", parseInt(idStr));
+            if(!p) return;
+
+            document.getElementById("cor-bloco").style.backgroundColor = p.cor || "#CCCCCC";
+            document.getElementById("cor-bloco").textContent = "ID " + p.id;
+            document.getElementById("nome-plantio").textContent = p.nome;
+            document.getElementById("id-lote").textContent = p.id;
+            document.getElementById("data-lote").textContent = p.data_plantio;
+            document.getElementById("local-lote").textContent = p.local || "N/A";
+            document.getElementById("qtd-lote").textContent = p.quantidade || "N/A";
+
+            
+
+            const estoqueDados = await ipcRenderer.invoke("buscar-estoque-valido", { plantio_id: p.id });
+            if (estoqueDados && estoqueDados.sucesso) {
+                
+                document.getElementById("estoque-valido").textContent = `${estoqueDados.estoque_total} kg`;
+                
+                
+                if (estoqueDados.validade_proxima) {
+                    const [ano, mes, dia] = estoqueDados.validade_proxima.split('-');
+                    document.getElementById("validade-proxima").textContent = `${dia}/${mes}/${ano}`;
+                } else {
+                    document.getElementById("validade-proxima").textContent = "Sem lotes válidos";
+                }
+            } else {
+                document.getElementById("estoque-valido").textContent = "0 kg";
+                document.getElementById("validade-proxima").textContent = "Sem lotes válidos";
+            }
+
+            // Injetar Aplicações
+            const containerApp = document.getElementById("lista");
+            if(!p.aplicacoes || p.aplicacoes.length === 0) {
+                containerApp.innerHTML = "<p style='color:#777; margin-top: 10px; font-size:14px;'>Nenhuma medida aplicada.</p>";
+            } else {
+                containerApp.innerHTML = p.aplicacoes.map(a => `
+                    <div class="card-item">
+                        <p><span class="bold">${a.nome_medida}</span> — ${a.data_aplicacao}</p>
+                        <p style="color: #666; margin-top: 4px;">Qtd: ${a.quantidade} | Carência: ${a.periodo_carencia} dias</p>
+                        ${a.receituario_path ? `<p style="font-size:12px; color:#0E7335; margin-top:4px;">📎 Anexo Salvo Localmente</p>` : ''}
+                    </div>
+                `).join("");
+            }
+
+            // Injetar Colheitas
+            const containerColheita = document.getElementById("lista-colheitas");
+            if(!p.colheitas || p.colheitas.length === 0) {
+                containerColheita.innerHTML = "<p style='color:#777; margin-top: 10px; font-size:14px;'>Nenhuma colheita registrada.</p>";
+            } else {
+                containerColheita.innerHTML = p.colheitas.map(c => {
+                    const validadeFormatada = c.data_validade ? c.data_validade.split('-').reverse().join('/') : "Não cadastrada";
+                    const colheitaFormatada = c.data_colheita ? c.data_colheita.split('-').reverse().join('/') : "Não cadastrada";
+
+                    return `
+                        <div class="card-item">
+                            <p><span class="bold">Lote: ${c.lote_colheita}</span></p>
+                            <p style="color: #666; margin-top: 4px;">
+                                Qtd Atual: ${c.quantidade_atual || c.quantidade} | Colheita: ${colheitaFormatada}
+                            </p>
+                            <p style="color: #666; margin-top: 4px; font-size: 13px;">
+                                <span class="bold">Validade:</span> ${validadeFormatada}
+                            </p>
+                        </div>
+                    `;
+                }).join("");
+            }
+        }
+        carregar();
+    </script>
+</body>
+</html>

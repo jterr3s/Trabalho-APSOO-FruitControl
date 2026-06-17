@@ -1,0 +1,40 @@
+O projeto já está no GitHub. Para vocês conseguirem 
+rodar e testar o app na máquina de vocês, sigam esses passos:
+
+1. INSTALAÇÃO DO NODE.JS
+   Se você ainda não tem o Node, baixe a versão "LTS" no site:
+   https://nodejs.org/
+
+2. CLONAR O PROJETO
+   - Abram o GitHub Desktop ou usem o comando:
+     git clone https://github.com/LuizOtavioJunqueira/APSOO-FruitControl
+
+3. INSTALAR AS DEPENDÊNCIAS
+   Reparem que a pasta 'node_modules' não vem pelo GitHub (ela é pesada).
+   Para baixar as bibliotecas necessárias (Electron, etc):
+   - Abram o terminal na pasta do projeto (dentro do VS Code: Ctrl + ')
+   - Digitem o comando:
+     npm install
+
+4. RODAR O APLICATIVO
+   Sempre que quiserem abrir a janela do programa para testar:
+   - No terminal, digitem:
+     npm start
+
+DICAS PARA NÃO DAR ERRO:
+- Sempre deem "Pull" (Sincronizar) antes de começar a mexer.
+- Não apaguem o 'package.json'.
+- Se instalarem alguma biblioteca nova, avisem o grupo!
+
+Para que o resto do grupo consiga ver o teu código, segue este ciclo:
+
+1. ANTES DE COMEÇAR: Faz sempre um 'Pull' para baixar o código novo:
+   -> Comando: git pull
+
+2. DEPOIS DE PROGRAMAR: Para enviar as tuas mudanças:
+   A) Prepara os arquivos:
+      -> Comando: git add .
+   B) Dá um nome à tua alteração (Commit):
+      -> Comando: git commit -m "Explica aqui o que fizeste"
+   C) Envia para o GitHub (Push):
+      -> Comando: git push

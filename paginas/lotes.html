@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        header { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; border-bottom: 1px solid #E0E0E0; flex-shrink: 0; }
+        .titulo-destaque { font-size: clamp(36px, 5vh, 50px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(36px, 5vh, 50px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(24px, 4vh, 36px); width: clamp(24px, 4vh, 36px); margin: 0 5px; }
+
+        .acoes-topo { width: 95%; margin: 10px auto; display: flex; justify-content: flex-start; flex-shrink: 0; }
+        .btn-voltar { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 8px 16px; border-radius: 8px; background-color: #0E7335; color: white; transition: background-color 0.3s; font-weight: 600; }
+        .btn-voltar:hover { background-color: #2e7d32; }
+        .btn-voltar img { height: 20px; filter: brightness(0) invert(1); }
+
+        .filtros-container { display: flex; gap: 15px; padding: 15px; background: #F8F9FA; border: 1px solid #E0E0E0; border-radius: 8px; margin: 0 auto 10px auto; width: 95%; align-items: flex-end; flex-wrap: wrap; flex-shrink: 0; }
+        .filtro-box { display: flex; flex-direction: column; flex: 1; min-width: 150px; }
+        .filtro-box label { font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #333; }
+        .filtro-box select, .filtro-box input { padding: 8px; border-radius: 6px; border: 1px solid #CCC; outline: none; background: white; font-family: "Inter", sans-serif; }
+        .filtro-box select:focus, .filtro-box input:focus { border-color: #0E8D21; }
+
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 0 20px 20px 20px; }
+        .carrossel-container { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 100%; gap: 10px; }
+        #plantas { flex: 1; height: 100%; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 20px; overflow: hidden; padding-top: 10px; }
+        
+        .estado-vazio { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #888; font-size: 18px; font-weight: 600; text-align: center; width: 100%; height: 100%; }
+
+        .fruta { width: 220px; height: 260px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.1); padding: 15px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .fruta:hover { transform: translateY(-3px); }
+        .badge-status { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 12px; align-self: flex-end; margin-bottom: 5px; background-color: rgba(255,255,255,0.8); color: #333; }
+        .nome-fruta { font-weight: 700; font-size: 18px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        .dado-sec { font-size: 13px; font-weight: 600; text-align: center; opacity: 0.9; margin: 2px 0; }
+        .btn-visualizar { margin-top: auto; width: 100%; padding: 10px; font-size: 13px; border-radius: 6px; font-weight: 700; cursor: pointer; border: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: background-color 0.2s; }
+
+        .seta-scroll { cursor: pointer; width: 40px; height: 40px; border-radius: 50%; background-color: #F0F0F0; border: 1px solid #CCC; color: #333; font-weight: 700; flex-shrink: 0; }
+        .seta-scroll:disabled { opacity: 0.3; cursor: not-allowed; }
+        .paginacao-info { text-align: center; font-size: 13px; font-weight: 600; color: #666; margin-top: 10px; flex-shrink: 0; }
+        
+        .select-status { font-size: 11px; font-weight: 700; padding: 2px 5px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.2); outline: none; background: rgba(255,255,255,0.8); cursor: pointer; }
+    </style>
+    <title>FruitControl - Central de Lotes</title>
+</head>
+<body>
+    <header>
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    
+    <div class="acoes-topo">
+        <button class="btn-voltar" onclick="location.href='posLogin.html'">
+            <img src="imagens/arrow_back.png" alt="voltar"> Voltar
+        </button>
+    </div>
+
+    <div class="filtros-container">
+        <div class="filtro-box">
+            <label>Status do Lote</label>
+            <select id="filtro-status" onchange="aplicarFiltroReal()">
+                <option value="Todos">Todos</option>
+                <option value="Disponível">Disponível</option>
+                <option value="Indisponível">Indisponível</option>
+            </select>
+        </div>
+        <div class="filtro-box">
+                <label>Situação da Validade</label>
+                <select id="filtro-validade" onchange="aplicarFiltroReal()">
+                    <option value="Todos">Todos</option>
+                    <option value="Válido">Válido</option>
+                    <option value="Vencido">Vencido</option>
+                </select>
+        </div>
+        <div class="filtro-box">
+            <label>Produto ou Lote</label>
+            <input type="text" id="filtro-texto" placeholder="Buscar..." oninput="aplicarFiltroReal()">
+        </div>
+    </div>
+
+    <main>
+        <div class="carrossel-container" id="area-calculo">
+            <button class="seta-scroll" onclick="mudarPagina(-1)" id="btn-anterior">◀</button>
+            <div id="plantas"></div>
+            <button class="seta-scroll" onclick="mudarPagina(1)" id="btn-proximo">▶</button>
+        </div>
+        <div class="paginacao-info" id="pagina-atual"></div>
+    </main>
+
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        let todosLotes = [];
+        let lotesFiltrados = [];
+        let paginaAtual = 1;
+        let itensPorPagina = 8;
+
+        function getContrastYIQ(hex) {
+            if (!hex) return '#1E1E1E';
+            hex = hex.replace("#", "");
+            if(hex.length === 3) hex = hex.split('').map(c => c+c).join('');
+            const r = parseInt(hex.substring(0,2), 16);
+            const g = parseInt(hex.substring(2,4), 16);
+            const b = parseInt(hex.substring(4,6), 16);
+            const yiq = ((r*299)+(g*587)+(b*114))/1000;
+            return (yiq >= 128) ? '#1E1E1E' : '#FFFFFF';
+        }
+
+        async function carregarDados() {
+            try {
+                const res = await ipcRenderer.invoke("buscar-lotes");
+                console.log("Resposta recebida do IPC:", res); // Ajuda a depurar na consola do Electron
+
+                if (Array.isArray(res)) {
+                    todosLotes = res;
+                } else if (res && Array.isArray(res.lotes)) {
+                    todosLotes = res.lotes;
+                } else if (res && Array.isArray(res.dados)) {
+                    todosLotes = res.dados;
+                } else if (res && Array.isArray(res.resultado)) {
+                    todosLotes = res.resultado;
+                } else {
+                    todosLotes = [];
+                }
+
+                aplicarFiltroReal();
+            } catch (err) {
+                console.error("Erro no carregarDados:", err);
+                mostrarNotificacao("Erro ao carregar dados dos lotes.", "erro");
+            }
+        }
+
+        function aplicarFiltroReal() {
+            const statusFiltro = document.getElementById("filtro-status").value;
+            const validadeFiltro = document.getElementById("filtro-validade").value;
+            const termo = document.getElementById("filtro-texto").value.toLowerCase();
+
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            lotesFiltrados = todosLotes.filter(l => {
+                if (!l) return false;
+
+                const textoProduto = String(l.produto || "").toLowerCase();
+                const codigoLote = String(l.id || l.lote_colheita || "").toLowerCase();
+                const passaTexto = textoProduto.includes(termo) || codigoLote.includes(termo);
+                
+                const passaStatus = statusFiltro === "Todos" || l.status === statusFiltro;
+                let passaValidade = false;
+                
+                if (validadeFiltro === "Todos") {
+                    passaValidade = true;
+                } else if (validadeFiltro === "Válido") {
+                    if (l.data_validade) {
+                        const dataValidadeLote = new Date(l.data_validade + "T00:00:00");
+                        passaValidade = hoje <= dataValidadeLote;
+                    } else {
+                        passaValidade = true; // Sem data definida assume-se válido
+                    }
+                } else if (validadeFiltro === "Vencido") {
+                    if (l.data_validade) {
+                        const dataValidadeLote = new Date(l.data_validade + "T00:00:00");
+                        passaValidade = hoje > dataValidadeLote;
+                    } else {
+                        passaValidade = false;
+                    }
+                }
+
+                return passaTexto && passaStatus && passaValidade;
+            });
+            
+            calcularEspaco();
+        }
+
+        function calcularEspaco() {
+            if (lotesFiltrados.length === 0) {
+                renderizarVazio();
+                return;
+            }
+            const container = document.getElementById("plantas");
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            const colunas = Math.max(1, Math.floor((width || 800) / 240));
+            const linhas = Math.max(1, Math.floor((height || 600) / 280));
+            
+            const novoItensPorPagina = colunas * linhas;
+            if (novoItensPorPagina > 0 && novoItensPorPagina !== itensPorPagina) {
+                itensPorPagina = novoItensPorPagina;
+                paginaAtual = 1;
+            }
+            renderizarPagina();
+        }
+
+        const resizeObserver = new ResizeObserver(() => calcularEspaco());
+        resizeObserver.observe(document.getElementById('area-calculo'));
+
+        function renderizarVazio() {
+            document.getElementById("plantas").innerHTML = `<div class="estado-vazio"><p>Nenhum lote encontrado.</p></div>`;
+            document.getElementById("pagina-atual").textContent = "";
+            document.getElementById("btn-anterior").disabled = true;
+            document.getElementById("btn-proximo").disabled = true;
+        }
+
+        function renderizarPagina() {
+            const container = document.getElementById("plantas");
+            container.innerHTML = "";
+
+            const totalPaginas = Math.max(1, Math.ceil(lotesFiltrados.length / itensPorPagina));
+            if (paginaAtual > totalPaginas) paginaAtual = totalPaginas;
+
+            const inicio = (paginaAtual - 1) * itensPorPagina;
+            const daPagina = lotesFiltrados.slice(inicio, inicio + itensPorPagina);
+
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
+            daPagina.forEach(l => {
+                const corTexto = getContrastYIQ(l.cor);
+                const corBtn = corTexto === '#FFFFFF' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)';
+                
+                const dataC = l.data_colheita ? l.data_colheita.split('-').reverse().join('/') : "Não cadastrada";
+                const dataV = l.data_validade ? l.data_validade.split('-').reverse().join('/') : "Não cadastrada";
+
+                let classificacaoText = "Válido";
+                let classificacaoCor = "#2E7D32";
+
+                if (l.data_validade) {
+                    const dataValidadeLote = new Date(l.data_validade + "T00:00:00");
+                    if (hoje > dataValidadeLote) {
+                        classificacaoText = "Inválido (Vencido)";
+                        classificacaoCor = "#C62828";
+                    }
+                } else {
+                    classificacaoText = "Sem Validade";
+                    classificacaoCor = "#757575";
+                }
+
+                const idLote = l.id || l.lote_colheita || "";
+                const plantioId = l.plantio_id || "";
+
+                const estoqueZerado = parseFloat(l.quantidade_atual || 0) <= 0;
+                let selectStatusHTML = "";
+
+                if (estoqueZerado) {
+
+                    selectStatusHTML = `
+                        <select class="select-status" style="align-self: flex-end; color: #1e1e1e; z-index: 2; opacity: 0.6; cursor: not-allowed;" disabled title="Estoque zerado">
+                            <option value="Esgotado" selected>Esgotado</option>
+                        </select>
+                    `;
+                } else {
+                    selectStatusHTML = `
+                        <select class="select-status" style="align-self: flex-end; color: #1e1e1e; z-index: 2; cursor: pointer;" onchange="mudarStatus('${idLote}', this.value)">
+                            <option value="Disponível" ${l.status === 'Disponível' ? 'selected' : ''}>Disponível</option>
+                            <option value="Indisponível" ${l.status === 'Indisponível' ? 'selected' : ''}>Indisponível</option>
+                        </select>
+                    `;
+                }
+
+                container.innerHTML += `
+                    <div class="fruta" style="background-color: ${l.cor || '#0E8D21'}; color: ${corTexto}; position: relative; padding-top: 40px;">
+                        
+                        <span style="position: absolute; top: 10px; left: 10px; background-color: ${classificacaoCor}; color: white; padding: 3px 8px; font-size: 11px; font-weight: bold; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2;">
+                            ${classificacaoText}
+                        </span>
+
+                        ${selectStatusHTML} <p class="nome-fruta" title="${l.produto}">${l.produto}</p>
+                        <p class="dado-sec">Lote: ${idLote}</p>
+                        <p class="dado-sec">Colheita: ${dataC}</p>
+                        
+                        <p class="dado-sec" style="font-weight: 700; background: rgba(0,0,0,0.12); padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 2px; margin-bottom: 2px;">Validade: ${dataV}</p>
+                        
+                        <p class="dado-sec">Estoque: ${l.quantidade_atual || 0} kg</p>
+                        
+                        <button class="btn-visualizar" onclick="verLote('${plantioId}')" style="background-color: ${corBtn}; color: ${corTexto}; border: 1px solid ${corTexto};">Rastreabilidade</button>
+                    </div>
+                `;
+            });
+
+            document.getElementById("pagina-atual").textContent = totalPaginas > 1 ? `Página ${paginaAtual} de ${totalPaginas}` : `Exibindo ${lotesFiltrados.length} lotes`;
+            document.getElementById("btn-anterior").disabled = paginaAtual === 1;
+            document.getElementById("btn-proximo").disabled = paginaAtual === totalPaginas;
+        }
+
+        async function mudarStatus(loteId, novoStatus) {
+            const res = await ipcRenderer.invoke("alterar-status-lote", { lote_id: loteId, status: novoStatus });
+            if(res.sucesso) {
+                mostrarNotificacao("Status alterado com sucesso.", "sucesso");
+                const item = todosLotes.find(x => (x.id === loteId || x.lote_colheita === loteId));
+                if(item) item.status = novoStatus;
+                aplicarFiltroReal();
+            } else {
+                mostrarNotificacao("Erro: " + res.mensagem, "erro");
+            }
+        }
+
+        function mudarPagina(dir) {
+            paginaAtual += dir;
+            renderizarPagina();
+        }
+
+        function verLote(plantioId) {
+            if (!plantioId || plantioId === "undefined") {
+                mostrarNotificacao("Lote sem vínculo direto de plantio para rastreabilidade.", "aviso");
+                return;
+            }
+            localStorage.setItem("plantio-selecionado", plantioId);
+            location.href = "detalhe.html";
+        }
+
+        carregarDados();
+    </script>

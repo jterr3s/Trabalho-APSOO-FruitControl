@@ -1,0 +1,12 @@
+{
+  "name": "fruitcontrol",
+  "version": "1.0.0",
+  "main": "mainKarol.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^latest",
+    "sql.js": "^latest"
+  }
+}

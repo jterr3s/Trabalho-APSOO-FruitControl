@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        * { border: 0; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", sans-serif; }
+        body { display: flex; flex-direction: column; height: 100vh; overflow: hidden; background-color: #FFFFFF; }
+
+        header { width: 100%; padding: clamp(10px, 2vh, 20px) 30px; display: flex; align-items: center; border-bottom: 1px solid #E0E0E0; }
+        .titulo-destaque { font-size: clamp(36px, 5vh, 50px); color: #0E8D21; font-weight: 700; }
+        .titulo-base { font-size: clamp(36px, 5vh, 50px); font-weight: 700; color: #1E1E1E; }
+        #kiwi-imagem { height: clamp(24px, 4vh, 36px); width: clamp(24px, 4vh, 36px); margin: 0 5px; }
+
+        .acoes-topo { width: 95%; max-width: 1000px; margin: 10px auto; display: flex; justify-content: flex-start; flex-shrink: 0; }
+        .btn-voltar { cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; padding: 10px 20px; border-radius: 8px; background-color: #0E7335; color: white; transition: background-color 0.3s; font-weight: 600; }
+        .btn-voltar:hover { background-color: #2e7d32; }
+        .btn-voltar img { height: 20px; filter: brightness(0) invert(1); }
+        
+        main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px; overflow: hidden; }
+        .caixa-form { background-color: #F8F9FA; width: 100%; max-width: 800px; border-radius: 15px; border: 1px solid #E0E0E0; padding: clamp(20px, 4vh, 40px); display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        
+        .grid-form { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vh, 20px); width: 100%; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full { grid-column: span 2; }
+        
+        label { font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #1E1E1E; }
+        input { width: 100%; height: clamp(35px, 5vh, 45px); font-size: 14px; padding: 0 15px; border-radius: 6px; border: 1px solid #CCC; background-color: #FFF; outline: none; }
+        input:focus { border-color: #0E8D21; }
+
+        .btn-submit { grid-column: span 2; cursor: pointer; background-color: #0E7335; color: white; font-size: 16px; font-weight: 600; height: clamp(40px, 6vh, 50px); border-radius: 8px; margin-top: 10px; transition: background-color 0.3s; }
+        .btn-submit:hover { background-color: #0B5C2A; }
+    </style>
+    <title>FruitControl - Cadastro de Usuário</title>
+</head>
+<body>
+    <header>
+        <h1 class="titulo-destaque">Fruit</h1><h1 class="titulo-base">C</h1>
+        <img id="kiwi-imagem" src="imagens/kiwi.png" alt="kiwi">
+        <h1 class="titulo-base">ntrol</h1>
+    </header>
+    <div class="acoes-topo">
+        <button class="btn-voltar" onclick="location.href='login.html'">
+            <img src="imagens/arrow_back.png" alt="voltar"> Voltar
+        </button>
+    </div>
+    <main>
+        <div class="caixa-form">
+            <div class="grid-form">
+                <div class="form-group full"><label>Nome do Produtor / Fazenda:</label><input id="nome" type="text" placeholder="Ex: Fazenda Sol e Chuva"></div>
+                <div class="form-group full"><label>Endereço / Logradouro:</label><input id="endereco" type="text" placeholder="Ex: Rodovia MS 040, KM 12"></div>
+                <div class="form-group"><label>Município:</label><input id="municipio" type="text" placeholder="Ex: Campo Grande"></div>
+                <div class="form-group"><label>UF:</label><input id="uf" type="text" placeholder="Ex: MS" maxlength="2"></div>
+                <div class="form-group"><label>CNPJ:</label><input id="cnpj" type="text" placeholder="Ex: 12.345.678/0001-90"></div>
+                <div class="form-group"><label>Email (Login):</label><input id="email" type="email" placeholder="contato@fazenda.com"></div>
+                <div class="form-group"><label>Senha:</label><input id="senha" type="password"></div>
+                <div class="form-group"><label>Confirmar Senha:</label><input id="confirmar-senha" type="password"></div>
+                <button class="btn-submit" onclick="cadastrarUsuario()">Cadastrar Conta</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="notificacao.js"></script>
+    <script>
+        const { ipcRenderer } = require("electron");
+        
+        function cadastrarUsuario() {
+            const nome = document.getElementById("nome").value.trim();
+            const endereco = document.getElementById("endereco").value.trim();
+            const municipio = document.getElementById("municipio").value.trim();
+            const uf = document.getElementById("uf").value.trim().toUpperCase();
+            const cnpj = document.getElementById("cnpj").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const senha = document.getElementById("senha").value.trim();
+            const confirmar = document.getElementById("confirmar-senha").value.trim();
+            
+            if (!nome || !endereco || !municipio || !uf || !cnpj || !email || !senha) {
+                mostrarNotificacao("Preencha todos os campos do formulário!", "aviso");
+                return;
+            }
+            if (senha !== confirmar) {
+                mostrarNotificacao("As senhas informadas não coincidem!", "erro");
+                return;
+            }
+            
+            ipcRenderer.invoke("cadastrar-usuario", { nome, endereco, municipio, uf, cnpj, email, senha })
+                .then(result => {
+                    if (result.sucesso) { 
+                        mostrarNotificacao("Conta criada com sucesso! Redirecionando...", "sucesso");
+                        setTimeout(() => location.href = "login.html", 1500);
+                    } else {
+                        mostrarNotificacao("Erro ao cadastrar: " + result.mensagem, "erro");
+                    }
+                });
+        }
+    </script>
+</body>
+</html>
